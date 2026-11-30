@@ -25,6 +25,26 @@ Cypress.Commands.add('loginUi', (email, password) => {
   cy.get('#loginButton').click();
 });
 
+ /** Logged in = the Account menu offers Logout. */
+  Cypress.Commands.add('expectLoggedIn', () => {
+    cy.location('hash').should('not.include', '/login');   // login navigated away
+    cy.get('#navbarAccount').click();
+    // TODO: assert the Logout button (#navbarLogoutButton) is visible
+    cy.get('#navbarLogoutButton').should('be.visible');
+    cy.get('body').type('{esc}');                          // close the menu
+  });
+
+  /** Logged out = still on the login page, and the Account menu offers Login. */
+  Cypress.Commands.add('expectLoggedOut', () => {
+    cy.location('hash').should('include', '/login');
+    cy.get('#navbarAccount').click();
+    // TODO: assert the Login button (#navbarLoginButton) is visible
+    cy.get('#navbarLoginButton').should('be.visible');
+    // TODO: assert the Logout button does NOT exist
+    cy.get('#navbarLogoutButton').should('not.exist');
+    cy.get('body').type('{esc}');
+  });
+
 /**
  * Log in through the API and put the token where the Angular app expects it.
  * Much faster than the UI; use it for every test that is NOT about login itself.
