@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures/test';
 
 const PRODUCT = 'Apple Juice (1000ml)';
 const OTHER_PRODUCT = 'Pineapple Juice (1000ml)';
+const KNOWN_TOTAL_CENTS = 697;
 
 function priceInCents(text: string): number {
   const amount = Number(text.replace(/[^\d.]/g, ''));
@@ -80,8 +81,10 @@ test.describe('Basket', () => {
     }
 
     const displayedTotalCents = priceInCents(await basketPage.totalPrice.innerText());
-    expect(displayedTotalCents).toBe(expectedTotalCents);
-    expect(displayedTotalCents).toBe(rowTotalCents);
+    //expect.soft(displayedTotalCents).toBe(expectedTotalCents);         // Check 1 examplefor soft assertion. 
+    expect(displayedTotalCents).toBe(expectedTotalCents);         // Check 1
+    expect(displayedTotalCents).toBe(rowTotalCents);              // Check 2
+    expect(displayedTotalCents).toBe(KNOWN_TOTAL_CENTS);          // Check 3
   });
 
   test('deleting a product removes only its matching basket row', async ({

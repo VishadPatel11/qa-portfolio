@@ -28,10 +28,13 @@ export default defineConfig({
     {
   name: 'firefox',
   use: {
+    actionTimeout: 10_000,
     ...devices['Desktop Firefox'],
     launchOptions: { env: { ...(process.env as Record<string, string>), ...MOZ_DIRS } },
   },
 },
     // TODO (week 2): add a mobile viewport project, e.g. devices['Pixel 7']
+    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
+    { name: 'webkit', use: { ...devices['iphone 12'] } },
   ],
 });

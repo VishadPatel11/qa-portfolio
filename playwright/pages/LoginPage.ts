@@ -9,6 +9,11 @@ export class LoginPage {
   readonly logoutButton: Locator;
   readonly loginMenuButton: Locator;
 
+  // Mobile navigation keeps account actions in the side drawer.
+  readonly sidenavButton: Locator;
+  readonly sidenavLogout: Locator;
+  readonly sidenavLogin: Locator;
+
   constructor(private readonly page: Page) {
     this.email = page.locator('#email');
     this.password = page.locator('#password');
@@ -17,6 +22,22 @@ export class LoginPage {
     this.accountMenu = page.locator('#navbarAccount');
     this.logoutButton = page.locator('#navbarLogoutButton');
     this.loginMenuButton = page.locator('#navbarLoginButton');
+
+    this.sidenavButton = page.getByRole('button', { name: 'Open Sidenav' });
+    const sideNav = page.locator('mat-sidenav');
+    this.sidenavLogout = sideNav.getByText('Logout', { exact: true });
+    this.sidenavLogin = sideNav.getByText('Login', { exact: true });
+  }
+
+  /** Opens the account options and returns true when using the desktop menu. */
+  private async openAccountOptions(): Promise<boolean> {
+    if (await this.accountMenu.isVisible()) {
+      await this.accountMenu.click();
+      return true;
+    }
+    await expect(this.sidenavButton).toBeVisible();
+    await this.sidenavButton.click();
+    return false;
   }
 
   async goto() {
@@ -31,18 +52,18 @@ export class LoginPage {
 
   /** Logged in = the Account menu offers "Logout". */
   async expectLoggedIn() {
-    await expect(this.page).not.toHaveURL(/\/login/);   // successful login navigates away
-    await this.accountMenu.click();
-    await expect(this.logoutButton).toBeVisible();
-    await this.page.keyboard.press('Escape');            // close the menu again
+    await expect(this.page).not.toHaveURL(/\/login/);
+    const isDesktop = await this.openAccountOptions();
+    await expect(isDesktop ? this.logoutButton : this.sidenavLogout).toBeVisible();
+    await this.page.keyboard.press('Escape');
   }
 
   /** Logged out = still on the login page, and the Account menu offers "Login". */
   async expectLoggedOut() {
     await expect(this.page).toHaveURL(/\/login/);
-    await this.accountMenu.click();
-    await expect(this.loginMenuButton).toBeVisible();
-    await expect(this.logoutButton).toBeHidden();
+    const isDesktop = await this.openAccountOptions();
+    await expect(isDesktop ? this.loginMenuButton : this.sidenavLogin).toBeVisible();
+    await expect(isDesktop ? this.logoutButton : this.sidenavLogout).toBeHidden();
     await this.page.keyboard.press('Escape');
   }
 }
